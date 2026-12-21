@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>나의 일본어 첫걸음</title>
+<meta name="description" content="히라가나·가타카나와 매일 쓰는 일본어 문장을 발음 듣기와 퀴즈로 익히는 개인 학습 웹앱">
+<meta name="theme-color" content="#0c1011">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="일본어">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  :root {
+    --bg: #0c1011;
+    --surface: #151a1c;
+    --surface-2: #1d2426;
+    --surface-tile: #22292b;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f6f5;
+    --muted: #9aa7a3;
+    --dim: #73807c;
+    --accent: #1ec98d;
+    --accent-soft: rgba(30, 201, 141, 0.16);
+    --accent-border: rgba(30, 201, 141, 0.48);
+    --danger: #f06d6d;
+    --danger-soft: rgba(240, 109, 109, 0.16);
+    --white-pill: #f5f7f6;
+    --white-pill-text: #111615;
+    --radius-xl: 22px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 4px 2px 2px;
+  }
+
+  .header-mark {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Hero Progress Card */
+  .hero {
+    position: relative;
+    border-radius: var(--radius-xl);
+    padding: 20px 18px 18px;
+    background:
+      radial-gradient(120% 100% at 88% 8%, rgba(28, 179, 126, 0.56) 0%, rgba(16, 86, 66, 0.34) 38%, rgba(16, 30, 29, 0) 72%),
+      linear-gradient(145deg, #163d34 0%, #0f2421 52%, #13191b 100%);
+    border: 1px solid rgba(74, 214, 161, 0.22);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+    overflow: hidden;
+  }
+
+  .hero-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(235, 248, 242, 0.78);
+    margin: 0;
+  }
+
+  .hero-score {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 18px;
+  }
+
+  .hero-num {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+
+  .hero-total {
+    font-size: 22px;
+    font-weight: 600;
+    color: rgba(235, 248, 242, 0.65);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: rgba(12, 20, 19, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 12px 12px 11px;
+    min-width: 0;
+  }
+
+  .stat-name {
+    font-size: 12px;
+    color: rgba(235, 248, 242, 0.74);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-val {
+    margin-top: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-val strong {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .stat-val span {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(235, 248, 242, 0.62);
+  }
+
+  .stat-bar {
+    margin-top: 8px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #27dfa0;
+    transition: width 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Main Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 0;
+  }
+
+  .tab-btn {
+    min-height: 46px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .tab-btn:active {
+    transform: scale(0.97);
+  }
+
+  .tab-btn.active {
+    background: var(--white-pill);
+    color: var(--white-pill-text);
+    border-color: var(--white-pill);
+  }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel.active {
+    display: flex;
+  }
+
+  /* Inner Toggle (Hiragana / Katakana) */
+  .sub-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    background: #0f1314;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 4px;
+  }
+
+  .sub-btn {
+    min-height: 44px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease, background 160ms ease, color 160ms ease;
+  }
+
+  .sub-btn:active {
+    transform: scale(0.97);
+  }
+
+  .sub-btn.active {
+    background: var(--white-pill);
+    color: var(--white-pill-text);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .section-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint-line {
+    margin: -8px 2px 0;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  /* 5-Column Kana Grid */
+  .kana-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .kana-tile {
+    position: relative;
+    min-height: 70px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: var(--surface-tile);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 8px 4px;
+    font-family: inherit;
+    transition: transform 110ms ease, background 150ms ease, border-color 150ms ease;
+  }
+
+  .kana-tile:active {
+    transform: scale(0.93);
+  }
+
+  .kana-tile.done {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  .kana-tile.done::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .kana-glyph {
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .kana-ko {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .kana-tile.done .kana-ko {
+    color: #93eccb;
+  }
+
+  .kana-spacer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Extra Dakuten Reference Toggle */
+  .extra-wrap {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .extra-btn {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .extra-btn:active {
+    transform: scale(0.97);
+  }
+
+  .extra-grid {
+    display: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .extra-grid.open {
+    display: grid;
+  }
+
+  .extra-tile {
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: #1a2022;
+    padding: 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .extra-tile .kana-glyph {
+    font-size: 21px;
+  }
+
+  /* Phrases List */
+  .phrase-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phrase-card {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface-tile);
+    color: var(--text);
+    display: flex;
+    align-items: stretch;
+    transition: background 150ms ease, border-color 150ms ease, box-shadow 180ms ease;
+  }
+
+  .phrase-hit {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    padding: 14px 8px 14px 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border-radius: 15px;
+    transition: transform 110ms ease, background 150ms ease;
+  }
+
+  .phrase-hit:active {
+    transform: scale(0.985);
+  }
+
+  .phrase-card.done {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  .phrase-card.playing {
+    background: rgba(30, 201, 141, 0.13);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-border) inset, 0 8px 24px rgba(30, 201, 141, 0.16);
+  }
+
+  .phrase-body {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .phrase-day {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .phrase-status {
+    display: none;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .phrase-card.playing .phrase-status {
+    display: inline-flex;
+    align-items: center;
+    animation: speakPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes speakPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  .phrase-card.done .phrase-day {
+    color: #93eccb;
+  }
+
+  .phrase-jp {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .phrase-pron {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #9be8cc;
+  }
+
+  .phrase-ko {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .phrase-check {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    align-self: center;
+    margin: 0 4px 0 0;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 110ms ease;
+  }
+
+  .phrase-check:active {
+    transform: scale(0.9);
+  }
+
+  .phrase-check-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: transparent;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .phrase-card.done .phrase-check-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b1813;
+  }
+
+  /* Phrase group colours (daily / rec / custom) */
+  .phrase-card.rec {
+    background: rgba(245, 179, 66, 0.10);
+    border-color: rgba(245, 179, 66, 0.32);
+  }
+
+  .phrase-card.rec.done {
+    background: rgba(245, 179, 66, 0.17);
+    border-color: rgba(245, 179, 66, 0.58);
+  }
+
+  .phrase-card.custom {
+    background: rgba(86, 168, 255, 0.12);
+    border-color: rgba(86, 168, 255, 0.38);
+  }
+
+  .phrase-card.custom.done {
+    background: rgba(86, 168, 255, 0.20);
+    border-color: rgba(86, 168, 255, 0.66);
+  }
+
+  .group-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 20px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .group-badge.daily {
+    background: rgba(30, 201, 141, 0.16);
+    border: 1px solid rgba(30, 201, 141, 0.40);
+    color: #8ff0cf;
+  }
+
+  .group-badge.rec {
+    background: rgba(245, 179, 66, 0.16);
+    border: 1px solid rgba(245, 179, 66, 0.42);
+    color: #f5c15d;
+  }
+
+  .group-badge.custom {
+    background: rgba(86, 168, 255, 0.16);
+    border: 1px solid rgba(86, 168, 255, 0.46);
+    color: #7ec2ff;
+  }
+
+  /* Group legend / filter chips */
+  .group-filters {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .group-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .group-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 110ms ease, background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .group-pill:active {
+    transform: scale(0.96);
+  }
+
+  .group-pill .gdot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--dim);
+  }
+
+  .group-pill[data-gfilter="daily"] .gdot { background: #1ec98d; }
+  .group-pill[data-gfilter="rec"] .gdot { background: #f5c15d; }
+  .group-pill[data-gfilter="custom"] .gdot { background: #7ec2ff; }
+  .group-pill[data-gfilter="all"] .gdot { background: linear-gradient(135deg, #1ec98d 0%, #f5c15d 50%, #7ec2ff 100%); }
+
+  .group-pill .gn {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  .group-pill.active {
+    background: var(--white-pill);
+    color: var(--white-pill-text);
+    border-color: var(--white-pill);
+  }
+
+  .group-pill.active .gn {
+    opacity: 0.75;
+  }
+
+  .empty-phrase {
+    padding: 22px 14px;
+    border-radius: 16px;
+    border: 1px dashed var(--line-strong);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .mix-line {
+    margin: -8px 2px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Phrase tools (add / edit / limit) */
+  .phrase-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: -6px;
+  }
+
+  .limit-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .limit-badge.full {
+    border-color: var(--danger);
+    color: #ffb8b8;
+    background: var(--danger-soft);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .tool-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 110ms ease, background 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .tool-btn:active {
+    transform: scale(0.96);
+  }
+
+  .tool-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #091712;
+    font-weight: 800;
+  }
+
+  .tool-btn.active {
+    background: var(--white-pill);
+    border-color: var(--white-pill);
+    color: var(--white-pill-text);
+  }
+
+  .toolbar-msg {
+    display: none;
+    margin: -6px 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #ffb8b8;
+  }
+
+  .toolbar-msg.show {
+    display: block;
+  }
+
+  /* Add phrase form */
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    padding: 16px;
+  }
+
+  .add-form[hidden] {
+    display: none;
+  }
+
+  .add-form-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .add-form-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .add-form-hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .field-label em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--dim);
+  }
+
+  .text-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    background: #101517;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .text-input::placeholder {
+    color: var(--dim);
+    font-weight: 500;
+  }
+
+  .text-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  .add-msg {
+    display: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .add-msg.show {
+    display: block;
+  }
+
+  .add-msg.err {
+    color: #ffb8b8;
+  }
+
+  .add-msg.ok {
+    color: #93eccb;
+  }
+
+  .add-form-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* Phrase card extras: delete + no-audio note */
+  .phrase-del {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin: 0 4px 0 0;
+    padding: 0 12px;
+    align-self: center;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(240, 109, 109, 0.5);
+    background: var(--danger-soft);
+    color: #ffb8b8;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 110ms ease, background 150ms ease, color 150ms ease;
+  }
+
+  .phrase-del:active {
+    transform: scale(0.95);
+  }
+
+  .phrase-card.editing .phrase-del {
+    display: inline-flex;
+  }
+
+  .phrase-del.armed {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #1b0808;
+  }
+
+  .phrase-note {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(240, 109, 109, 0.1);
+    border: 1px solid rgba(240, 109, 109, 0.32);
+    color: #ffc4c4;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .phrase-card.note .phrase-note {
+    display: block;
+  }
+
+  .phrase-ko.lead {
+    margin-top: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Voice request link */
+  .voice-request {
+    display: none;
+  }
+
+  .voice-request.show {
+    display: block;
+  }
+
+  .voice-request-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: #a9f4d7;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .voice-request-link:active {
+    transform: scale(0.98);
+  }
+
+  button.voice-request-link {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .voice-request-note {
+    margin: 10px 2px 0;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Hidden restore */
+  .restore-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    border: 1px dashed var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .restore-btn:active {
+    transform: scale(0.98);
+  }
+
+  .restore-btn[hidden] {
+    display: none;
+  }
+
+  /* Quiz */
+  .quiz-filters {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .quiz-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .filter-pill.active {
+    background: var(--white-pill);
+    color: var(--white-pill-text);
+    border-color: var(--white-pill);
+  }
+
+  .quiz-card {
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: #101517;
+    padding: 28px 16px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quiz-kind {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .quiz-prompt {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+    margin: 4px 0;
+  }
+
+  .quiz-prompt.phrase {
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  .quiz-sub {
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+  }
+
+  .quiz-listen {
+    display: none;
+    min-height: 44px;
+    padding: 0 18px;
+    margin-top: 2px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--accent-border);
+    background: var(--accent-soft);
+    color: #a9f4d7;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 110ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .quiz-listen.show {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quiz-listen:active {
+    transform: scale(0.96);
+  }
+
+  .quiz-listen.playing {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #091712;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .quiz-options.single {
+    grid-template-columns: 1fr;
+  }
+
+  .opt-btn {
+    min-height: 54px;
+    border-radius: 14px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-tile);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 110ms ease, background 150ms ease, border-color 150ms ease;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.97);
+  }
+
+  .opt-btn.correct {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #a9f4d7;
+  }
+
+  .opt-btn.wrong {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: #ffb8b8;
+  }
+
+  .quiz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .quiz-streak {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .next-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: var(--accent);
+    color: #091712;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .next-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Wide layout */
+  @media (min-width: 680px) {
+    body {
+      padding: 24px 24px calc(44px + env(safe-area-inset-bottom));
+    }
+    .hero {
+      padding: 24px 24px 22px;
+    }
+    .kana-grid {
+      gap: 11px;
+    }
+    .kana-tile {
+      min-height: 78px;
+    }
+    .kana-glyph {
+      font-size: 28px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-mark" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <rect x="4" y="6" width="32" height="5" rx="2.5" fill="#e1413a"/>
+        <rect x="7.5" y="13.5" width="25" height="4" rx="2" fill="#e1413a"/>
+        <rect x="10.5" y="11" width="4.2" height="24" rx="1.6" fill="#c7352f"/>
+        <rect x="25.3" y="11" width="4.2" height="24" rx="1.6" fill="#c7352f"/>
+        <rect x="18.2" y="10.5" width="3.6" height="6" rx="1" fill="#f05a52"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="header-title">나의 일본어 첫걸음</h1>
+      <p class="header-sub">히라가나부터 말하기 표현까지 · Day 29 진도 반영</p>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="학습 진도">
+    <p class="hero-label">오늘까지 외운 것</p>
+    <div class="hero-score">
+      <span class="hero-num" id="totalDone">0</span>
+      <span class="hero-total" id="totalAll">/ 121</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-name">히라가나</div>
+        <div class="stat-val"><strong id="hDone">0</strong><span>/46</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="hBar"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-name">가타카나</div>
+        <div class="stat-val"><strong id="kDone">0</strong><span>/46</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="kBar"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-name">말하기 표현</div>
+        <div class="stat-val"><strong id="pDone">0</strong><span id="pTotal">/29</span></div>
+        <div class="stat-bar"><div class="stat-fill" id="pBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="학습 메뉴">
+    <button class="tab-btn active" type="button" data-tab="chart" role="tab" aria-selected="true">글자표</button>
+    <button class="tab-btn" type="button" data-tab="phrases" role="tab" aria-selected="false">말하기 표현</button>
+    <button class="tab-btn" type="button" data-tab="quiz" role="tab" aria-selected="false">연습 퀴즈</button>
+  </nav>
+
+  <!-- 글자표 -->
+  <section class="panel active" id="panel-chart" role="tabpanel">
+    <div class="sub-toggle" role="tablist" aria-label="문자 선택">
+      <button class="sub-btn active" type="button" data-script="h">히라가나 あ</button>
+      <button class="sub-btn" type="button" data-script="k">가타카나 ア</button>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title" id="chartHeading">히라가나 46자</h2>
+      <span class="section-count" id="chartCount">0 / 46 외움</span>
+    </div>
+    <p class="hint-line">글자를 누르면 외움 표시가 저장돼요.</p>
+
+    <div class="kana-grid" id="kanaGrid"></div>
+
+    <div class="extra-wrap">
+      <button class="extra-btn" type="button" id="extraToggle">탁음·반탁음 참고표 보기 (Day 11~15 · 26~29)</button>
+      <div class="extra-grid" id="extraGrid"></div>
+    </div>
+  </section>
+
+  <!-- 말하기 표현 -->
+  <section class="panel" id="panel-phrases" role="tabpanel">
+    <div class="section-head">
+      <h2 class="section-title">실전 말하기 표현 <span id="phraseTitleCount">29</span>개</h2>
+      <span class="section-count" id="phraseCount">0 / 29 외움</span>
+    </div>
+    <div class="group-filters" role="tablist" aria-label="문장 종류 보기">
+      <button class="group-pill active" type="button" data-gfilter="all"><span class="gdot" aria-hidden="true"></span>전체 <span class="gn" id="gnAll">50</span></button>
+      <button class="group-pill" type="button" data-gfilter="daily"><span class="gdot" aria-hidden="true"></span>매일 공부 <span class="gn" id="gnDaily">29</span></button>
+      <button class="group-pill" type="button" data-gfilter="rec"><span class="gdot" aria-hidden="true"></span>추천 필수 <span class="gn" id="gnRec">21</span></button>
+      <button class="group-pill" type="button" data-gfilter="custom"><span class="gdot" aria-hidden="true"></span>내 문장 <span class="gn" id="gnCustom">0</span></button>
+    </div>
+    <div class="phrase-toolbar">
+      <span class="limit-badge" id="limitBadge">현재 50 / 100개</span>
+      <div class="toolbar-actions">
+        <button class="tool-btn" type="button" id="editToggle" aria-pressed="false">편집</button>
+        <button class="tool-btn primary" type="button" id="addToggle" aria-expanded="false">+ 문장 추가</button>
+      </div>
+    </div>
+    <p class="mix-line" id="mixLine">기본 29 · 추천 21 · 내 문장 0</p>
+    <p class="toolbar-msg" id="toolbarMsg" role="status"></p>
+    <p class="hint-line" id="phraseHint">문장을 누르면 발음이 재생돼요. 오른쪽 ○를 누르면 외움 체크돼요.</p>
+    <form class="add-form" id="addForm" hidden novalidate>
+      <div class="add-form-head">
+        <div class="add-form-title">새 문장 추가</div>
+        <div class="add-form-hint">일본어 문장은 선택, 한국어 뜻은 꼭 넣어 주세요. 추가한 문장은 파란색으로 보여요.</div>
+      </div>
+      <label class="field">
+        <span class="field-label">일본어 문장 <em>선택</em></span>
+        <input class="text-input" id="addJp" type="text" placeholder="예) おはようございます。" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field-label">한글 발음 <em>선택</em></span>
+        <input class="text-input" id="addPron" type="text" placeholder="예) 오하요오 고자이마스" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field-label">한국어 뜻 <em>필수</em></span>
+        <input class="text-input" id="addKo" type="text" placeholder="예) 좋은 아침입니다." autocomplete="off">
+      </label>
+      <p class="add-msg" id="addMsg" role="status"></p>
+      <div class="add-form-actions">
+        <button class="tool-btn" type="button" id="addCancel">닫기</button>
+        <button class="tool-btn primary" type="submit" id="addSave">저장</button>
+      </div>
+    </form>
+    <div class="phrase-list" id="phraseList"></div>
+    <div class="voice-request" id="voiceRequest">
+      <button class="voice-request-link" type="button" id="voiceRequestBtn">새 문장 음성 요청</button>
+      <p class="voice-request-note" id="voiceRequestNote" role="status" hidden>웹 버전에서는 새 문장의 음성 파일을 추가할 수 없어요. 새 문장은 글자와 퀴즈로 연습해 주세요.</p>
+    </div>
+    <button class="restore-btn" type="button" id="restoreHidden" hidden>숨긴 문장 0개 복원</button>
+  </section>
+
+  <!-- 연습 퀴즈 -->
+  <section class="panel" id="panel-quiz" role="tabpanel">
+    <div class="quiz-filters" role="tablist" aria-label="퀴즈 범위">
+      <button class="filter-pill active" type="button" data-qfilter="all">전체</button>
+      <button class="filter-pill" type="button" data-qfilter="h">히라가나</button>
+      <button class="filter-pill" type="button" data-qfilter="k">가타카나</button>
+      <button class="filter-pill" type="button" data-qfilter="p">말하기 표현</button>
+    </div>
+
+    <div class="quiz-card">
+      <span class="quiz-kind" id="quizKind">히라가나</span>
+      <div class="quiz-prompt" id="quizPrompt">あ</div>
+      <div class="quiz-sub" id="quizSub">알맞은 발음이나 뜻을 고르세요.</div>
+      <button class="quiz-listen" type="button" id="quizListen" aria-label="표현 발음 듣기">🔊 듣기</button>
+    </div>
+
+    <div class="quiz-options" id="quizOptions"></div>
+
+    <div class="quiz-footer">
+      <span class="quiz-streak" id="quizStreak">연속 정답 0</span>
+      <button class="next-btn" type="button" id="quizNext">다음 문제</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var HIRAGANA = [
+    ["あ","아"],["い","이"],["う","우"],["え","에"],["お","오"],
+    ["か","카"],["き","키"],["く","쿠"],["け","케"],["こ","코"],
+    ["さ","사"],["し","시"],["す","스"],["せ","세"],["そ","소"],
+    ["た","타"],["ち","치"],["つ","쓰"],["て","테"],["と","토"],
+    ["な","나"],["に","니"],["ぬ","누"],["ね","네"],["の","노"],
+    ["は","하"],["ひ","히"],["ふ","후"],["へ","헤"],["ほ","호"],
+    ["ま","마"],["み","미"],["む","무"],["め","메"],["も","모"],
+    ["や","야"],null,["ゆ","유"],null,["よ","요"],
+    ["ら","라"],["り","리"],["る","루"],["れ","레"],["ろ","로"],
+    ["わ","와"],null,["を","오"],null,["ん","응"]
+  ];
+
+  var KATAKANA = [
+    ["ア","아"],["イ","이"],["ウ","우"],["エ","에"],["オ","오"],
+    ["カ","카"],["キ","키"],["ク","쿠"],["ケ","케"],["コ","코"],
+    ["サ","사"],["シ","시"],["ス","스"],["セ","세"],["ソ","소"],
+    ["タ","타"],["チ","치"],["ツ","쓰"],["テ","테"],["ト","토"],
+    ["ナ","나"],["ニ","니"],["ヌ","누"],["ネ","네"],["ノ","노"],
+    ["ハ","하"],["ヒ","히"],["フ","후"],["ヘ","헤"],["ホ","호"],
+    ["マ","마"],["ミ","미"],["ム","무"],["メ","메"],["モ","모"],
+    ["ヤ","야"],null,["ユ","유"],null,["ヨ","요"],
+    ["ラ","라"],["リ","리"],["ル","루"],["レ","레"],["ロ","로"],
+    ["ワ","와"],null,["ヲ","오"],null,["ン","응"]
+  ];
+
+  var HIRAGANA_EXTRA = [
+    ["が","가"],["ぎ","기"],["ぐ","구"],["げ","게"],["ご","고"],
+    ["ざ","자"],["じ","지"],["ず","즈"],["ぜ","제"],["ぞ","조"],
+    ["だ","다"],["ぢ","지"],["づ","즈"],["で","데"],["ど","도"],
+    ["ば","바"],["び","비"],["ぶ","부"],["べ","베"],["ぼ","보"],
+    ["ぱ","파"],["ぴ","피"],["ぷ","푸"],["ぺ","페"],["ぽ","포"]
+  ];
+
+  var KATAKANA_EXTRA = [
+    ["ガ","가"],["ギ","기"],["グ","구"],["ゲ","게"],["ゴ","고"],
+    ["ザ","자"],["ジ","지"],["ズ","즈"],["ゼ","제"],["ゾ","조"],
+    ["ダ","다"],["ヂ","지"],["ヅ","즈"],["デ","데"],["ド","도"],
+    ["バ","바"],["ビ","비"],["ブ","부"],["ベ","베"],["ボ","보"],
+    ["パ","파"],["ピ","피"],["プ","푸"],["ペ","페"],["ポ","포"]
+  ];
+
+  var PHRASES = [
+    { id: 1, src: "daily", jp: "予約した者です。", pron: "요야쿠시타 모노 데스", ko: "예약한 사람입니다." },
+    { id: 2, src: "daily", jp: "お会計をお願いします。", pron: "오카이케이 오네가이시마스", ko: "계산 부탁합니다." },
+    { id: 3, src: "daily", jp: "ゴルフ場までお願いします。", pron: "고루후죠마데 오네가이시마스", ko: "골프장까지 부탁합니다." },
+    { id: 4, src: "daily", jp: "おすすめは何ですか？", pron: "오스스메와 난데스카?", ko: "추천 메뉴는 뭐가 있나요?" },
+    { id: 5, src: "daily", jp: "駐車場はどこですか？", pron: "츄샤죠와 도코데스카?", ko: "주차장은 어디인가요?" },
+    { id: 6, src: "daily", jp: "チェックインをお願いします。", pron: "체쿠인 오네가이시마스", ko: "체크인 부탁합니다." },
+    { id: 7, src: "daily", jp: "領収書をお願いします。", pron: "료쇼쇼 오네가이시마스", ko: "영수증 부탁합니다." },
+    { id: 8, src: "daily", jp: "バッグをお願いします。", pron: "바그 오네가이시마스", ko: "(골프)백 부탁합니다." },
+    { id: 9, src: "daily", jp: "お水をお願いします。", pron: "오미즈 오네가이시마스", ko: "물 좀 부탁합니다." },
+    { id: 10, src: "daily", jp: "チェックアウトをお願いします。", pron: "체쿠아우토 오네가이시마스", ko: "체크아웃 부탁합니다." },
+    { id: 11, src: "daily", jp: "お先にどうぞ。", pron: "오사키니 도조", ko: "먼저 하세요 / 먼저 치세요." },
+    { id: 12, src: "daily", jp: "今日はよろしくお願いします。", pron: "쿄와 요로시쿠 오네가이시마스", ko: "오늘 잘 부탁드립니다." },
+    { id: 13, src: "daily", jp: "もう一杯お願いします。", pron: "모우 잇파이 오네가이시마스", ko: "한 잔 더 부탁합니다." },
+    { id: 14, src: "daily", jp: "空港までお願いします。", pron: "쿠코마데 오네가이시마스", ko: "공항까지 부탁합니다." },
+    { id: 15, src: "daily", jp: "タクシーを呼んでいただけますか？", pron: "타쿠시이오 욘데 이타다케마스카?", ko: "택시 좀 불러 주시겠어요?" },
+    { id: 16, src: "daily", jp: "窓側の席をお願いします。", pron: "마도가와노 세키오 오네가이시마스", ko: "창가 자리로 부탁합니다." },
+    { id: 17, src: "daily", jp: "荷物を預かっていただけますか？", pron: "니모츠오 아즈캇테 이타다케마스카?", ko: "짐 좀 맡아 주시겠어요?" },
+    { id: 18, src: "daily", jp: "少し待っていただけますか？", pron: "스코시 맛테 이타다케마스카?", ko: "잠시만 기다려 주시겠어요?" },
+    { id: 19, src: "daily", jp: "温泉は何時までですか？", pron: "온센와 난지마데 데스카?", ko: "온천은 몇 시까지인가요?" },
+    { id: 20, src: "daily", jp: "英語のメニューはありますか？", pron: "에이고노 메뉴와 아리마스카?", ko: "영어 메뉴 있나요?" },
+    { id: 21, src: "daily", jp: "クレジットカードは使えますか？", pron: "쿠레짓토 카아도와 츠카에마스카?", ko: "신용카드 쓸 수 있나요?" },
+    { id: 22, src: "daily", jp: "ここで降ろしてください。", pron: "코코데 오로시테 쿠다사이", ko: "여기서 내려 주세요." },
+    { id: 23, src: "daily", jp: "朝食は何時からですか？", pron: "쵸쇼쿠와 난지카라 데스카?", ko: "아침 식사는 몇 시부터인가요?" },
+    { id: 24, src: "daily", jp: "免税はできますか？", pron: "멘제이와 데키마스카?", ko: "면세 되나요?" },
+    { id: 25, src: "daily", jp: "タクシー乗り場はどこですか？", pron: "타쿠시이 노리바와 도코데스카?", ko: "택시 타는 곳은 어디인가요?" },
+    { id: 26, src: "daily", jp: "グラスワインをお願いします。", pron: "구라스 와인오 오네가이시마스", ko: "글라스 와인 부탁합니다." },
+    { id: 27, src: "daily", jp: "袋をお願いします。", pron: "후쿠로오 오네가이시마스", ko: "봉투 부탁합니다." },
+    { id: 28, src: "daily", jp: "免税カウンターはどこですか？", pron: "멘제이 카운타아와 도코데스카?", ko: "면세 카운터는 어디인가요?" },
+    { id: 29, src: "daily", jp: "タオルをもう一枚いただけますか？", pron: "타오루오 모우 이치마이 이타다케마스카?", ko: "수건 한 장 더 주실 수 있나요?" },
+    { id: 30, src: "rec", jp: "すみません。", pron: "스미마센", ko: "실례합니다 / 저기요." },
+    { id: 31, src: "rec", jp: "ありがとうございます。", pron: "아리가토 고자이마스", ko: "감사합니다." },
+    { id: 32, src: "rec", jp: "大丈夫です。", pron: "다이죠부 데스", ko: "괜찮습니다." },
+    { id: 33, src: "rec", jp: "これをお願いします。", pron: "코레오 오네가이시마스", ko: "이걸로 주세요." },
+    { id: 34, src: "rec", jp: "いくらですか？", pron: "이쿠라 데스카?", ko: "얼마인가요?" },
+    { id: 35, src: "rec", jp: "トイレはどこですか？", pron: "토이레와 도코 데스카?", ko: "화장실은 어디인가요?" },
+    { id: 36, src: "rec", jp: "予約しています。", pron: "요야쿠 시테 이마스", ko: "예약했습니다." },
+    { id: 37, src: "rec", jp: "二名です。", pron: "니메이 데스", ko: "두 명입니다." },
+    { id: 38, src: "rec", jp: "乾杯！", pron: "칸파이!", ko: "건배!" },
+    { id: 39, src: "rec", jp: "とても美味しかったです。", pron: "토테모 오이시캇타 데스", ko: "정말 맛있었습니다." },
+    { id: 40, src: "rec", jp: "もう一度お願いします。", pron: "모우 이치도 오네가이시마스", ko: "한 번 더 말씀해 주세요." },
+    { id: 41, src: "rec", jp: "少しゆっくり話していただけますか？", pron: "스코시 윳쿠리 하나시테 이타다케마스카?", ko: "조금 천천히 말씀해 주시겠어요?" },
+    { id: 42, src: "rec", jp: "部屋まで運んでいただけますか？", pron: "헤야마데 하콘데 이타다케마스카?", ko: "방까지 옮겨 주실 수 있나요?" },
+    { id: 43, src: "rec", jp: "氷をいただけますか？", pron: "코오리오 이타다케마스카?", ko: "얼음 좀 주실 수 있나요?" },
+    { id: 44, src: "rec", jp: "ワイシャツのクリーニングをお願いします。", pron: "와이샤츠노 쿠리닝구오 오네가이시마스", ko: "셔츠 세탁 부탁합니다." },
+    { id: 45, src: "rec", jp: "レシートをいただけますか？", pron: "레시토오 이타다케마스카?", ko: "영수증 주시겠어요?" },
+    { id: 46, src: "rec", jp: "新しいのをいただけますか？", pron: "아타라시이노오 이타다케마스카?", ko: "새 걸로 주실 수 있나요?" },
+    { id: 47, src: "rec", jp: "サイズはもう少し小さいのがありますか？", pron: "사이즈와 모우 스코시 치이사이노가 아리마스카?", ko: "좀 더 작은 사이즈 있나요?" },
+    { id: 48, src: "rec", jp: "一番近い駅はどこですか？", pron: "이치반 치카이 에키와 도코 데스카?", ko: "가장 가까운 역이 어디인가요?" },
+    { id: 49, src: "rec", jp: "写真を撮っていただけますか？", pron: "샤신오 톳테 이타다케마스카?", ko: "사진 좀 찍어 주실 수 있나요?" },
+    { id: 50, src: "rec", jp: "また来ます。", pron: "마타 키마스", ko: "다음에 또 올게요." }
+  ];
+
+  var hItems = HIRAGANA.filter(Boolean);
+  var kItems = KATAKANA.filter(Boolean);
+
+  function isDone(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+  }
+
+  function toggleKey(key) {
+    try {
+      if (localStorage.getItem(key) === "1") {
+        localStorage.removeItem(key);
+        return false;
+      } else {
+        localStorage.setItem(key, "1");
+        return true;
+      }
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var MAX_PHRASES = 100;
+
+  function isHidden(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+  }
+
+  function loadCustomPhrases() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf("cp_") !== 0) continue;
+        var raw = localStorage.getItem(k);
+        var obj = null;
+        try { obj = JSON.parse(raw); } catch (e2) { obj = null; }
+        if (!obj || typeof obj !== "object") continue;
+        out.push({
+          key: k,
+          jp: typeof obj.jp === "string" ? obj.jp : "",
+          pron: typeof obj.pron === "string" ? obj.pron : "",
+          ko: typeof obj.ko === "string" ? obj.ko : "",
+          day: typeof obj.day === "string" && obj.day ? obj.day : "내 문장"
+        });
+      }
+    } catch (e) {}
+    out.sort(function (a, b) {
+      var na = parseInt(a.key.slice(3), 10), nb = parseInt(b.key.slice(3), 10);
+      if (isNaN(na)) na = 0;
+      if (isNaN(nb)) nb = 0;
+      return na - nb;
+    });
+    return out;
+  }
+
+  function getHiddenCount() {
+    return PHRASES.filter(function (p) { return isHidden("hide_p_" + p.id); }).length;
+  }
+
+  function getActivePhrases() {
+    var list = [];
+    PHRASES.forEach(function (p) {
+      if (isHidden("hide_p_" + p.id)) return;
+      list.push({
+        key: "p_" + p.id,
+        id: p.id,
+        base: true,
+        src: p.src,
+        jp: p.jp,
+        pron: p.pron,
+        ko: p.ko,
+        doneKey: "p_" + p.id
+      });
+    });
+    loadCustomPhrases().forEach(function (c) {
+      list.push({
+        key: c.key,
+        id: null,
+        base: false,
+        src: "custom",
+        jp: c.jp,
+        pron: c.pron,
+        ko: c.ko,
+        day: c.day,
+        doneKey: "done_" + c.key
+      });
+    });
+    return list;
+  }
+
+  var state = {
+    tab: "chart",
+    script: "h",
+    extraOpen: false,
+    qfilter: "all",
+    gfilter: "all",
+    editMode: false,
+    addOpen: false,
+    streak: 0,
+    answered: false,
+    currentQ: null
+  };
+
+  try {
+    var savedTab = sessionStorage.getItem("jp_tab");
+    if (savedTab === "chart" || savedTab === "phrases" || savedTab === "quiz") state.tab = savedTab;
+    var savedScript = sessionStorage.getItem("jp_script");
+    if (savedScript === "h" || savedScript === "k") state.script = savedScript;
+  } catch (e) {}
+
+  function updateSummary() {
+    var hCount = hItems.filter(function (it) { return isDone("h_" + it[0]); }).length;
+    var kCount = kItems.filter(function (it) { return isDone("k_" + it[0]); }).length;
+    var active = getActivePhrases();
+    var pCount = active.filter(function (p) { return isDone(p.doneKey); }).length;
+    var dailyCount = active.filter(function (p) { return p.src === "daily"; }).length;
+    var recCount = active.filter(function (p) { return p.src === "rec"; }).length;
+    var customCount = active.filter(function (p) { return p.src === "custom"; }).length;
+    var hiddenCount = getHiddenCount();
+    var total = hCount + kCount + pCount;
+    var all = hItems.length + kItems.length + active.length;
+
+    document.getElementById("totalDone").textContent = String(total);
+    document.getElementById("totalAll").textContent = "/ " + all;
+    document.getElementById("hDone").textContent = String(hCount);
+    document.getElementById("kDone").textContent = String(kCount);
+    document.getElementById("pDone").textContent = String(pCount);
+    document.getElementById("pTotal").textContent = "/" + active.length;
+    document.getElementById("hBar").style.width = ((hCount / hItems.length) * 100).toFixed(1) + "%";
+    document.getElementById("kBar").style.width = ((kCount / kItems.length) * 100).toFixed(1) + "%";
+    document.getElementById("pBar").style.width = (active.length ? ((pCount / active.length) * 100).toFixed(1) : "0") + "%";
+
+    document.getElementById("chartCount").textContent = (state.script === "h" ? hCount : kCount) + " / 46 외움";
+    document.getElementById("phraseCount").textContent = pCount + " / " + active.length + " 외움";
+
+    var titleCount = document.getElementById("phraseTitleCount");
+    if (titleCount) titleCount.textContent = String(active.length);
+
+    var badge = document.getElementById("limitBadge");
+    if (badge) {
+      badge.textContent = "현재 " + active.length + " / " + MAX_PHRASES + "개";
+      badge.classList.toggle("full", active.length >= MAX_PHRASES);
+    }
+
+    var mix = document.getElementById("mixLine");
+    if (mix) mix.textContent = "기본 " + dailyCount + " · 추천 " + recCount + " · 내 문장 " + customCount;
+
+    var gnAll = document.getElementById("gnAll");
+    if (gnAll) gnAll.textContent = String(active.length);
+    var gnDaily = document.getElementById("gnDaily");
+    if (gnDaily) gnDaily.textContent = String(dailyCount);
+    var gnRec = document.getElementById("gnRec");
+    if (gnRec) gnRec.textContent = String(recCount);
+    var gnCustom = document.getElementById("gnCustom");
+    if (gnCustom) gnCustom.textContent = String(customCount);
+
+    var voice = document.getElementById("voiceRequest");
+    if (voice) voice.classList.toggle("show", customCount > 0);
+
+    var restore = document.getElementById("restoreHidden");
+    if (restore) {
+      restore.hidden = hiddenCount === 0;
+      restore.textContent = "숨긴 문장 " + hiddenCount + "개 복원";
+    }
+  }
+
+  function renderChart() {
+    var isH = state.script === "h";
+    document.getElementById("chartHeading").textContent = isH ? "히라가나 46자" : "가타카나 46자";
+
+    var subBtns = document.querySelectorAll(".sub-btn");
+    subBtns.forEach(function (btn) {
+      btn.classList.toggle("active", btn.dataset.script === state.script);
+    });
+
+    var grid = document.getElementById("kanaGrid");
+    grid.innerHTML = "";
+    var list = isH ? HIRAGANA : KATAKANA;
+    var prefix = isH ? "h_" : "k_";
+
+    list.forEach(function (item) {
+      if (!item) {
+        var sp = document.createElement("div");
+        sp.className = "kana-spacer";
+        sp.setAttribute("aria-hidden", "true");
+        grid.appendChild(sp);
+        return;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      var key = prefix + item[0];
+      btn.className = "kana-tile" + (isDone(key) ? " done" : "");
+      btn.setAttribute("aria-pressed", isDone(key) ? "true" : "false");
+
+      var g = document.createElement("span");
+      g.className = "kana-glyph";
+      g.textContent = item[0];
+
+      var k = document.createElement("span");
+      k.className = "kana-ko";
+      k.textContent = item[1];
+
+      btn.appendChild(g);
+      btn.appendChild(k);
+      btn.addEventListener("click", function () {
+        var on = toggleKey(key);
+        btn.classList.toggle("done", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        updateSummary();
+      });
+      grid.appendChild(btn);
+    });
+
+    var extraGrid = document.getElementById("extraGrid");
+    extraGrid.innerHTML = "";
+    var extras = isH ? HIRAGANA_EXTRA : KATAKANA_EXTRA;
+    extras.forEach(function (item) {
+      var box = document.createElement("div");
+      box.className = "extra-tile";
+      var g = document.createElement("span");
+      g.className = "kana-glyph";
+      g.textContent = item[0];
+      var k = document.createElement("span");
+      k.className = "kana-ko";
+      k.textContent = item[1];
+      box.appendChild(g);
+      box.appendChild(k);
+      extraGrid.appendChild(box);
+    });
+    extraGrid.classList.toggle("open", state.extraOpen);
+    updateSummary();
+  }
+
+  var audioEl = null;
+  var playingId = null;
+  var playingCard = null;
+
+  function getAudio() {
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.preload = "none";
+      audioEl.addEventListener("ended", function () { setPlaying(null, null); });
+      audioEl.addEventListener("error", function () { setPlaying(null, null); });
+    }
+    return audioEl;
+  }
+
+  function setPlaying(id, card) {
+    if (playingCard) playingCard.classList.remove("playing");
+    playingId = id;
+    playingCard = card || null;
+    if (playingCard) playingCard.classList.add("playing");
+
+    var ql = document.getElementById("quizListen");
+    if (ql) {
+      var on = !!(id && state.currentQ && state.currentQ.src === "p" && state.currentQ.pid === id);
+      ql.classList.toggle("playing", on);
+      ql.textContent = on ? "🔊 재생 중" : "🔊 듣기";
+    }
+  }
+
+  function stopAudio() {
+    if (audioEl) {
+      try { audioEl.pause(); } catch (e) {}
+      try { audioEl.currentTime = 0; } catch (e) {}
+    }
+    setPlaying(null, null);
+  }
+
+  function playPhrase(id, card) {
+    if (playingId === id) {
+      stopAudio();
+      return;
+    }
+    var a = getAudio();
+    try { a.pause(); } catch (e) {}
+    setPlaying(id, card);
+    try {
+      a.src = "audio/p" + id + ".mp3";
+      a.currentTime = 0;
+    } catch (e) {}
+    var p = a.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(function () { setPlaying(null, null); });
+    }
+  }
+
+  function clearCustomNotes() {
+    document.querySelectorAll("#phraseList .phrase-card.note").forEach(function (c) {
+      c.classList.remove("note");
+    });
+  }
+
+  function showCustomNote(card) {
+    if (playingId !== null) stopAudio();
+    clearCustomNotes();
+    card.classList.add("note");
+  }
+
+  function phraseBadgeText(p) {
+    if (p.src === "daily") return "매일 공부 · Day " + p.id;
+    if (p.src === "rec") return "추천 필수 · " + p.id;
+    return p.day || "내 문장";
+  }
+
+  function renderPhrases() {
+    var list = document.getElementById("phraseList");
+    list.innerHTML = "";
+    playingId = null;
+    playingCard = null;
+    var active = getActivePhrases();
+    var shown = active.filter(function (p) {
+      return state.gfilter === "all" || p.src === state.gfilter;
+    });
+
+    if (!shown.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-phrase";
+      if (state.gfilter === "custom") {
+        empty.textContent = "아직 내 문장이 없어요. 위 '+ 문장 추가'로 내 문장을 넣어 보세요.";
+      } else if (getHiddenCount() > 0) {
+        empty.textContent = "표시할 문장이 없어요. 아래 '숨긴 문장 복원'으로 되돌릴 수 있어요.";
+      } else {
+        empty.textContent = "표시할 문장이 없어요.";
+      }
+      list.appendChild(empty);
+      updateSummary();
+      return;
+    }
+
+    shown.forEach(function (p) {
+      var card = document.createElement("div");
+      card.className = "phrase-card " + p.src + (isDone(p.doneKey) ? " done" : "") + (state.editMode ? " editing" : "");
+
+      var hit = document.createElement("button");
+      hit.type = "button";
+      hit.className = "phrase-hit";
+      hit.setAttribute("aria-label", phraseBadgeText(p) + " 발음 듣기: " + (p.jp || p.ko));
+
+      var body = document.createElement("div");
+      body.className = "phrase-body";
+
+      var day = document.createElement("div");
+      day.className = "phrase-day";
+      var badge = document.createElement("span");
+      badge.className = "group-badge " + p.src;
+      badge.textContent = phraseBadgeText(p);
+      var status = document.createElement("span");
+      status.className = "phrase-status";
+      status.textContent = "🔊 재생 중";
+      day.appendChild(badge);
+      day.appendChild(status);
+
+      body.appendChild(day);
+
+      if (p.jp) {
+        var jp = document.createElement("div");
+        jp.className = "phrase-jp";
+        jp.textContent = p.jp;
+        body.appendChild(jp);
+      }
+
+      if (p.pron) {
+        var pron = document.createElement("div");
+        pron.className = "phrase-pron";
+        pron.textContent = p.pron;
+        body.appendChild(pron);
+      }
+
+      if (p.ko) {
+        var ko = document.createElement("div");
+        ko.className = "phrase-ko" + (!p.jp ? " lead" : "");
+        ko.textContent = p.ko;
+        body.appendChild(ko);
+      }
+
+      if (!p.base) {
+        var note = document.createElement("div");
+        note.className = "phrase-note";
+        note.textContent = "음성이 아직 없어요 — 웹 버전에서는 새 문장의 음성을 추가할 수 없어요";
+        body.appendChild(note);
+      }
+
+      hit.appendChild(body);
+      hit.addEventListener("click", function () {
+        if (p.base) {
+          clearCustomNotes();
+          playPhrase(p.id, card);
+        } else {
+          showCustomNote(card);
+        }
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "phrase-del";
+      del.textContent = "빼기";
+      del.setAttribute("aria-label", phraseBadgeText(p) + " 문장 빼기: " + (p.jp || p.ko));
+      del.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (p.base) {
+          try { localStorage.setItem("hide_p_" + p.id, "1"); } catch (e) {}
+          renderPhrases();
+        } else {
+          if (!del.classList.contains("armed")) {
+            del.classList.add("armed");
+            del.textContent = "정말 빼기";
+            return;
+          }
+          try {
+            localStorage.removeItem(p.key);
+            localStorage.removeItem(p.doneKey);
+          } catch (e) {}
+          renderPhrases();
+        }
+      });
+
+      var chk = document.createElement("button");
+      chk.type = "button";
+      chk.className = "phrase-check";
+      chk.setAttribute("role", "checkbox");
+      chk.setAttribute("aria-checked", isDone(p.doneKey) ? "true" : "false");
+      chk.setAttribute("aria-label", phraseBadgeText(p) + " 외움 표시");
+      var dot = document.createElement("span");
+      dot.className = "phrase-check-dot";
+      dot.textContent = "✓";
+      chk.appendChild(dot);
+      chk.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var on = toggleKey(p.doneKey);
+        card.classList.toggle("done", on);
+        chk.setAttribute("aria-checked", on ? "true" : "false");
+        updateSummary();
+      });
+
+      card.appendChild(hit);
+      card.appendChild(del);
+      card.appendChild(chk);
+      list.appendChild(card);
+    });
+    updateSummary();
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function pickQuiz() {
+    stopAudio();
+    var f = state.qfilter;
+    var pool = [];
+    if (f === "all" || f === "h") {
+      hItems.forEach(function (it) { pool.push({ kind: "히라가나", prompt: it[0], answer: it[1], src: "h" }); });
+    }
+    if (f === "all" || f === "k") {
+      kItems.forEach(function (it) { pool.push({ kind: "가타카나", prompt: it[0], answer: it[1], src: "k" }); });
+    }
+    var activePhrases = getActivePhrases();
+    if (f === "all" || f === "p") {
+      activePhrases.forEach(function (p) {
+        if (p.src === "daily") {
+          pool.push({ kind: "말하기 표현 · 매일 공부 Day " + p.id, pid: p.id, prompt: p.jp, sub: p.pron, answer: p.ko, src: "p", audio: true });
+        } else if (p.src === "rec") {
+          pool.push({ kind: "말하기 표현 · 추천 필수 " + p.id, pid: p.id, prompt: p.jp, sub: p.pron, answer: p.ko, src: "p", audio: true });
+        } else if (p.jp && p.ko) {
+          pool.push({ kind: "말하기 표현 · 내 문장", pid: null, prompt: p.jp, sub: p.pron, answer: p.ko, src: "p", audio: false });
+        }
+      });
+    }
+
+    if (!pool.length) {
+      state.currentQ = null;
+      state.answered = false;
+      document.getElementById("quizKind").textContent = "연습 퀴즈";
+      var promptEl0 = document.getElementById("quizPrompt");
+      promptEl0.textContent = "—";
+      promptEl0.className = "quiz-prompt";
+      document.getElementById("quizSub").textContent = "고른 범위에 표시 중인 문제가 없어요. 다른 범위를 골라 보세요.";
+      var listenEl0 = document.getElementById("quizListen");
+      if (listenEl0) listenEl0.classList.remove("show", "playing");
+      document.getElementById("quizOptions").innerHTML = "";
+      return;
+    }
+
+    var target = pool[Math.floor(Math.random() * pool.length)];
+    var distractorsPool = target.src === "p"
+      ? activePhrases.filter(function (p) { return p.ko; }).map(function (p) { return p.ko; })
+      : (target.src === "h" ? hItems : kItems).map(function (it) { return it[1]; });
+
+    var opts = [target.answer];
+    var candidates = shuffle(distractorsPool);
+    for (var i = 0; i < candidates.length && opts.length < 4; i++) {
+      if (opts.indexOf(candidates[i]) === -1) opts.push(candidates[i]);
+    }
+    opts = shuffle(opts);
+
+    state.currentQ = target;
+    state.answered = false;
+
+    document.getElementById("quizKind").textContent = target.kind;
+    var promptEl = document.getElementById("quizPrompt");
+    promptEl.textContent = target.prompt;
+    promptEl.className = "quiz-prompt" + (target.src === "p" ? " phrase" : "");
+    document.getElementById("quizSub").textContent = target.src === "p"
+      ? target.sub
+      : "알맞은 한글 발음을 고르세요.";
+
+    var listenBtn = document.getElementById("quizListen");
+    if (listenBtn) {
+      var showListen = target.src === "p" && target.audio !== false;
+      listenBtn.classList.toggle("show", showListen);
+      listenBtn.classList.remove("playing");
+      listenBtn.textContent = "🔊 듣기";
+    }
+
+    var optsEl = document.getElementById("quizOptions");
+    optsEl.innerHTML = "";
+    optsEl.className = "quiz-options" + (target.src === "p" ? " single" : "");
+
+    opts.forEach(function (opt) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", function () {
+        if (state.answered) return;
+        state.answered = true;
+        var ok = opt === target.answer;
+        if (ok) {
+          state.streak += 1;
+          btn.classList.add("correct");
+          document.getElementById("quizSub").textContent = "정답이에요! (" + target.answer + ")";
+        } else {
+          state.streak = 0;
+          btn.classList.add("wrong");
+          document.getElementById("quizSub").textContent = "정답은 \"" + target.answer + "\"입니다.";
+          optsEl.querySelectorAll(".opt-btn").forEach(function (b) {
+            if (b.textContent === target.answer) b.classList.add("correct");
+          });
+        }
+        document.getElementById("quizStreak").textContent = "연속 정답 " + state.streak;
+      });
+      optsEl.appendChild(btn);
+    });
+  }
+
+  function switchTab(tab) {
+    stopAudio();
+    state.tab = tab;
+    try { sessionStorage.setItem("jp_tab", tab); } catch (e) {}
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      var active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.getElementById("panel-chart").classList.toggle("active", tab === "chart");
+    document.getElementById("panel-phrases").classList.toggle("active", tab === "phrases");
+    document.getElementById("panel-quiz").classList.toggle("active", tab === "quiz");
+    if (tab === "phrases") renderPhrases();
+    if (tab === "quiz" && !state.currentQ) pickQuiz();
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
+  });
+
+  document.querySelectorAll(".sub-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.script = btn.dataset.script;
+      try { sessionStorage.setItem("jp_script", state.script); } catch (e) {}
+      renderChart();
+    });
+  });
+
+  document.getElementById("extraToggle").addEventListener("click", function () {
+    state.extraOpen = !state.extraOpen;
+    this.textContent = state.extraOpen
+      ? "탁음·반탁음 참고표 접기"
+      : "탁음·반탁음 참고표 보기 (Day 11~15 · 26~29)";
+    document.getElementById("extraGrid").classList.toggle("open", state.extraOpen);
+  });
+
+  document.querySelectorAll(".filter-pill").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.qfilter = btn.dataset.qfilter;
+      document.querySelectorAll(".filter-pill").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.qfilter === state.qfilter);
+      });
+      pickQuiz();
+    });
+  });
+
+  document.getElementById("quizNext").addEventListener("click", pickQuiz);
+
+  document.getElementById("quizListen").addEventListener("click", function () {
+    if (state.currentQ && state.currentQ.src === "p" && state.currentQ.pid != null) playPhrase(state.currentQ.pid, null);
+  });
+
+  /* ---- Phrase tools: filter, edit, add form, restore ---- */
+  var editToggleEl = document.getElementById("editToggle");
+  var addToggleEl = document.getElementById("addToggle");
+  var addFormEl = document.getElementById("addForm");
+  var addMsgEl = document.getElementById("addMsg");
+  var toolbarMsgEl = document.getElementById("toolbarMsg");
+  var phraseHintEl = document.getElementById("phraseHint");
+
+  function setAddMsg(text, kind) {
+    addMsgEl.textContent = text || "";
+    addMsgEl.className = "add-msg" + (text ? " show " + (kind || "") : "");
+  }
+
+  function setToolbarMsg(text) {
+    toolbarMsgEl.textContent = text || "";
+    toolbarMsgEl.classList.toggle("show", !!text);
+  }
+
+  function openAddForm() {
+    var now = getActivePhrases().length;
+    if (now >= MAX_PHRASES) {
+      setToolbarMsg("문장은 최대 " + MAX_PHRASES + "개까지예요. 지금 " + now + "개라 더 추가할 수 없어요. 문장을 빼면 다시 추가할 수 있어요.");
+      return;
+    }
+    setToolbarMsg("");
+    state.addOpen = true;
+    addFormEl.hidden = false;
+    addToggleEl.setAttribute("aria-expanded", "true");
+    addToggleEl.textContent = "문장 추가 닫기";
+    setAddMsg("");
+  }
+
+  function closeAddForm() {
+    state.addOpen = false;
+    addFormEl.hidden = true;
+    addToggleEl.setAttribute("aria-expanded", "false");
+    addToggleEl.textContent = "+ 문장 추가";
+  }
+
+  function setGroupFilter(g) {
+    state.gfilter = g;
+    document.querySelectorAll(".group-pill").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.gfilter === state.gfilter);
+    });
+    renderPhrases();
+  }
+
+  document.querySelectorAll(".group-pill").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setGroupFilter(btn.dataset.gfilter);
+    });
+  });
+
+  addToggleEl.addEventListener("click", function () {
+    if (state.addOpen) closeAddForm(); else openAddForm();
+  });
+
+  document.getElementById("addCancel").addEventListener("click", function () {
+    setAddMsg("");
+    setToolbarMsg("");
+    closeAddForm();
+  });
+
+  addFormEl.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var jp = document.getElementById("addJp").value.trim();
+    var pron = document.getElementById("addPron").value.trim();
+    var ko = document.getElementById("addKo").value.trim();
+    if (!ko) {
+      setAddMsg("한국어 뜻을 입력해 주세요.", "err");
+      try { document.getElementById("addKo").focus(); } catch (e) {}
+      return;
+    }
+    var nowActive = getActivePhrases().length;
+    if (nowActive >= MAX_PHRASES) {
+      setAddMsg("문장은 최대 " + MAX_PHRASES + "개까지예요. 지금 " + nowActive + "개라 더 추가할 수 없어요.", "err");
+      return;
+    }
+    var baseKey = "cp_" + Date.now();
+    var key = baseKey;
+    var n = 1;
+    try {
+      while (localStorage.getItem(key) !== null) { key = baseKey + "_" + (n++); }
+    } catch (e) {}
+    var obj = { jp: jp, pron: pron, ko: ko, day: "내 문장" };
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {
+      setAddMsg("저장하지 못했어요. 잠시 후 다시 시도해 주세요.", "err");
+      return;
+    }
+    document.getElementById("addJp").value = "";
+    document.getElementById("addPron").value = "";
+    document.getElementById("addKo").value = "";
+    setAddMsg("문장을 추가했어요. 아래 목록에 파란색 '내 문장'으로 보여요.", "ok");
+    if (state.gfilter !== "all" && state.gfilter !== "custom") {
+      setGroupFilter("all");
+    } else {
+      renderPhrases();
+    }
+  });
+
+  editToggleEl.addEventListener("click", function () {
+    state.editMode = !state.editMode;
+    editToggleEl.classList.toggle("active", state.editMode);
+    editToggleEl.setAttribute("aria-pressed", state.editMode ? "true" : "false");
+    editToggleEl.textContent = state.editMode ? "완료" : "편집";
+    phraseHintEl.textContent = state.editMode
+      ? "편집 중 — 문장 옆 '빼기'로 목록에서 뺄 수 있어요. 기본·추천 문장은 아래 '숨긴 문장 복원'으로 되돌릴 수 있어요."
+      : "문장을 누르면 발음이 재생돼요. 오른쪽 ○를 누르면 외움 체크돼요.";
+    if (state.editMode) closeAddForm();
+    renderPhrases();
+  });
+
+  document.getElementById("restoreHidden").addEventListener("click", function () {
+    try {
+      var toRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("hide_p_") === 0) toRemove.push(k);
+      }
+      toRemove.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    renderPhrases();
+  });
+
+  var voiceBtn = document.getElementById("voiceRequestBtn");
+  var voiceNote = document.getElementById("voiceRequestNote");
+  if (voiceBtn && voiceNote) {
+    voiceBtn.addEventListener("click", function () {
+      voiceNote.hidden = !voiceNote.hidden;
+    });
+  }
+
+  renderChart();
+  renderPhrases();
+  switchTab(state.tab);
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
